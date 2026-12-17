@@ -1,0 +1,242 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Changes from '../components/Changes.astro';
+import DownloadButtons from '../components/DownloadButtons.astro';
+import { getRelease } from '../data/release';
+import { downloadCopy, faq, faqJsonLd, hero, importCards, importNote, limits, platforms, pro, problem, riskReversal, site } from '../data/site';
+import main from '../assets/screenshots/main.png';
+import split from '../assets/screenshots/split.png';
+import session from '../assets/screenshots/session.png';
+import palette from '../assets/screenshots/palette.png';
+import search from '../assets/screenshots/search.png';
+import importDialog from '../assets/screenshots/import-dialog.png';
+
+const release = await getRelease();
+const linuxCommands = platforms.linux.commands.map((c) => c.replaceAll('<tag>', release.tag)).join('\n');
+
+const softwareApplication = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: site.name,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Windows, Linux',
+  softwareVersion: release.version,
+  license: site.licenseUrl,
+  downloadUrl: release.releasesUrl,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+};
+
+const statements = [
+  {
+    h: 'Production looks different',
+    p: 'A colour per session marks its tabs. Folders keep the rest in order, and search finds anything in the scrollback of any tab.',
+    img: search,
+    alt: 'A terminal on web-01 with the find bar open and every match of the word deploy highlighted, next to the session tree with red and yellow colour marks',
+  },
+  {
+    h: 'Two shells, one command',
+    p: 'Split a tab into two shells. Send a saved command to this tab or to every open tab at once. Snippet variables fill in the host, user and port of each session.',
+    img: split,
+    alt: 'Two terminals side by side on the same server, each with its own shell',
+  },
+  {
+    h: 'Reach the server behind the server',
+    p: 'Chain jump hosts, use a proxy command for AWS SSM or Cloudflare Access, and set local, remote or SOCKS port forwards per session.',
+    img: session,
+    alt: 'The edit session dialog showing a jump host, two port forwards and the agent forwarding option',
+  },
+  {
+    h: 'Type a few letters, be there',
+    p: 'Ctrl+Shift+P connects to a session, switches tabs, runs an action or opens settings. Letters can be left out: homlab finds homelab.',
+    img: palette,
+    alt: 'The command palette listing a tab and two sessions that match the letters web',
+  },
+];
+---
+
+<Base jsonLd={[softwareApplication, faqJsonLd]}>
+  <div class="wrap">
+    <h1 class="display" id="hero-title">
+      <span class="line"><span>Your SSH</span></span>
+      <span class="line"><span>servers, sorted</span></span>
+      <span class="line"><span>into folders</span></span>
+    </h1>
+    <div class="bar">
+      <p class="lede">{hero.sub}</p>
+      <DownloadButtons release={release} />
+    </div>
+    <div class="shot">
+      <Image
+        src={main}
+        widths={[640, 1024, 1280, 1920]}
+        sizes="(min-width: 1240px) 1190px, 100vw"
+        alt="Gophershell window with the session tree on the left, a terminal connected to web-01 in the middle and the files panel on the right"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  </div>
+
+  <section class="block" aria-labelledby="features-title">
+    <div class="wrap">
+      <p class="cmd" id="features-title">ls <b>features/</b></p>
+      <ul class="ls">
+        <li><span>sessions/</span><span>nested folders, a colour per session, favorites, tags, search</span></li>
+        <li><span>terminals/</span><span>tabs, split view, snippets sent to one tab or to every open tab</span></li>
+        <li><span>files/</span><span>the server's files next to every shell, with upload and download</span></li>
+        <li><span>tunnels/</span><span>jump hosts, proxy commands, local, remote and SOCKS forwards</span></li>
+        <li><span>import/</span><span>OpenSSH config, MobaXterm, PuTTY on Windows</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap statements">
+    {
+      statements.map((s, i) => (
+        <section class={`statement ${i % 2 === 1 ? 'flip' : ''}`}>
+          <div class="t">
+            <h2 class="big">{s.h}</h2>
+            <p>{s.p}</p>
+          </div>
+          <div class="pic">
+            <Image src={s.img} widths={[640, 1024]} sizes="(min-width: 820px) 520px, 100vw" alt={s.alt} loading="lazy" />
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="block" id="import" aria-labelledby="import-title">
+    <div class="wrap statement flush">
+      <div class="t">
+        <h2 class="big" id="import-title">Bring what you already have</h2>
+        <p>Import from the tools you use now. Each import shows what it found and lets you choose what to add.</p>
+        <p class="cmd">gophershell <b>import --list</b></p>
+        <dl class="help">
+          {
+            importCards.map((c) => (
+              <>
+                <dt>{c.title}</dt>
+                <dd>{c.short}</dd>
+                <dd>
+                  <details class="more">
+                    <summary>what gets imported</summary>
+                    <p>{c.text}</p>
+                  </details>
+                </dd>
+              </>
+            ))
+          }
+        </dl>
+        <p class="mono-note gap-top">{importNote}</p>
+      </div>
+      <div class="pic">
+        <Image
+          src={importDialog}
+          widths={[580, 1160]}
+          sizes="(min-width: 820px) 500px, 100vw"
+          alt="The import dialog: sessions found in an OpenSSH config and in MobaXterm, each with a checkbox, and the buttons From file, Skip and Import"
+          loading="lazy"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="trust-title">
+    <div class="wrap">
+      <p class="cmd" id="trust-title">gophershell <b>--trust</b></p>
+      <ul class="ls wide">
+        <li><span>host-keys</span><span>Unknown host keys must be confirmed. A changed host key is refused, with a warning.</span></li>
+        <li><span>passwords</span><span>Saving a password is optional. A saved password goes to your operating system's keyring.</span></li>
+        <li><span>updates</span><span>A new release is checked against the published checksums before it installs.</span></li>
+        <li><span>license</span><span>MIT, source on GitHub, no account.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="why-title">
+    <div class="wrap">
+      <p class="cmd" id="why-title">cat <b>WHY.md</b></p>
+      <p class="mono-note gap-bottom">{problem.problem}</p>
+      <blockquote class="quote">{site.tagline}</blockquote>
+      <p class="why">{site.why}</p>
+      <p class="quote-by">{site.authorName}, the author</p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="demo-title">
+    <div class="wrap">
+      <p class="cmd" id="demo-title">gophershell <b>--demo</b></p>
+      <div class="pic">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="/demo-still.webp" />
+          <img
+            src="/demo.gif"
+            width="960"
+            height="570"
+            loading="lazy"
+            alt="Short demo: connect to a server, split the tab, send a snippet to both shells and connect through a jump host with port forwards. The servers and data are samples."
+          />
+        </picture>
+      </div>
+      <p class="mono-note gap-top-s"># sample servers and data</p>
+    </div>
+  </section>
+
+  <section class="band" id="download" aria-labelledby="download-title">
+    <div class="wrap">
+      <h2 id="download-title">Get it, {release.tag}</h2>
+      <div class="cols">
+        <div>
+          <h3>Windows</h3>
+          <p>{platforms.windows.detail}</p>
+          <a class="btn" data-platform="windows" href={release.windows.url}>{downloadCopy.windows}</a>
+        </div>
+        <div>
+          <h3>Linux</h3>
+          <p>{platforms.linux.detail}</p>
+          <pre><code>{linuxCommands}</code></pre>
+          <a class="btn" data-platform="linux" href={release.linux.url}>{downloadCopy.linux}</a>
+        </div>
+      </div>
+      <p class="small">{downloadCopy.smartScreen}</p>
+      <p class="links mono">Released {release.date}. Windows .zip, Linux .tar.gz.</p>
+      <p class="links mono">
+        <a href={release.releasesUrl}>{downloadCopy.allReleases}</a>
+        <a href={release.checksumsUrl}>{downloadCopy.checksums}</a>
+      </p>
+      <p class="small">{downloadCopy.unsupported}</p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="limits-title">
+    <div class="wrap">
+      <p class="cmd" id="limits-title">gophershell <b>--limits</b></p>
+      <ul class="ls bullets">
+        {limits.map((l) => <li><span>-</span><span>{l}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <Changes release={release} />
+
+  <section class="block" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <p class="cmd" id="faq-title">gophershell <b>--help</b></p>
+      <dl class="help">
+        {faq.map((f) => (<><dt>{f.q}</dt><dd>{f.a}</dd></>))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="remove-title">
+    <div class="wrap">
+      <p class="cmd" id="remove-title">gophershell <b>--remove</b></p>
+      <p class="mono-note bright">{riskReversal.heading}. {riskReversal.text}</p>
+      <p class="cmd gap-top-l">gophershell <b>--pro</b></p>
+      <p class="mono-note bright">{pro.heading}. {pro.text}</p>
+      <p class="mono-note"><a href={site.discussionUrl}>{pro.cta}</a></p>
+    </div>
+  </section>
+</Base>

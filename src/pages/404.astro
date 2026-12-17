@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Page not found | Gophershell" noindex>
+  <div class="wrap page">
+    <p class="cmd">cd <b>/missing</b></p>
+    <h1>That page does not exist</h1>
+    <p>The address may be mistyped, or the page was removed.</p>
+    <p class="actions">
+      <a class="btn" href="/">Back to the home page</a>
+      <a class="btn alt" href={`${site.repoUrl}/releases`}>Releases on GitHub</a>
+    </p>
+  </div>
+</Base>

@@ -1,0 +1,57 @@
+name: Deploy
+
+# Builds the site, runs every check, and publishes it to Cloudflare Pages.
+# Triggers: a push to main, pull requests (checks only), a weekly rebuild, a
+# repository_dispatch event sent by the app's release workflow, and a manual run.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+  repository_dispatch:
+    types: [release-published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run format
+      - run: npm run check
+      - run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - run: npm run scan
+
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+      # The deploy stays off until the author sets the repository variable
+      # LAUNCH_READY to "true" (see README). Pull requests never deploy.
+      - name: Deploy to Cloudflare Pages
+        if: github.event_name != 'pull_request' && vars.LAUNCH_READY == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name gophershell --branch main

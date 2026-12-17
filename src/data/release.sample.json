@@ -1,0 +1,24 @@
+{
+  "sample": true,
+  "tag": "v0.0.0-sample",
+  "version": "0.0.0-sample",
+  "date": "2000-01-01",
+  "releaseUrl": "https://github.com/devEJesus/gophershell/releases",
+  "releasesUrl": "https://github.com/devEJesus/gophershell/releases",
+  "windows": {
+    "name": "gophershell-v0.0.0-sample-windows-amd64.zip",
+    "url": "https://example.invalid/windows.zip"
+  },
+  "linux": {
+    "name": "gophershell-v0.0.0-sample-linux-amd64.tar.gz",
+    "url": "https://example.invalid/linux.tar.gz"
+  },
+  "checksumsUrl": "https://example.invalid/SHA256SUMS",
+  "changelog": [
+    {
+      "version": "0.0.0-sample",
+      "date": "2000-01-01",
+      "sections": [{ "title": "Added", "items": ["Sample entry for offline development."] }]
+    }
+  ]
+}

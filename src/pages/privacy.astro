@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Privacy | Gophershell" description="What the Gophershell website and app send, and to whom.">
+  <div class="wrap page">
+    <p class="cmd">cat <b>PRIVACY.md</b></p>
+    <h1>Privacy</h1>
+    <h2>This website</h2>
+    <p>
+      This website is run by {site.authorName}. It sets no cookies, has no forms and stores nothing about you.
+      {site.analytics.enabled
+        ? ' It uses Cloudflare Web Analytics, which counts page views without cookies.'
+        : ' It uses no analytics.'}
+      Downloads are served by GitHub, which has its own privacy policy.
+    </p>
+    <h2>The app</h2>
+    <p>
+      When Gophershell starts, it asks GitHub for the latest release. The request carries the header
+      <code>User-Agent: gophershell/&lt;version&gt;</code> and no information about your sessions. You can turn this
+      check off in Settings. Your sessions, snippets and settings stay on your computer. Saved passwords go to your
+      operating system’s keyring.
+    </p>
+    <h2>Contact</h2>
+    <p>
+      Questions about this page: open an issue at
+      <a href={site.issuesUrl}>{site.issuesUrl}</a>.
+    </p>
+    <p><a href="/">Back to the home page</a></p>
+  </div>
+</Base>

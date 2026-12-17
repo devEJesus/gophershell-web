@@ -1,0 +1,10 @@
+dist
+.astro
+node_modules
+package-lock.json
+docs
+concepts_brief.md
+design_draft.md
+src/assets
+public/demo.gif
+tests/fixtures

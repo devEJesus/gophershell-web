@@ -1,0 +1,16 @@
+---
+import { site } from '../data/site';
+---
+
+<footer>
+  <div class="wrap">
+    <span>Built by {site.authorName}. Free and open source, MIT license.</span>
+    <ul>
+      <li><a href={site.repoUrl}>GitHub</a></li>
+      <li><a href={`${site.repoUrl}/releases`}>Releases</a></li>
+      <li><a href={site.changelogUrl}>Changelog</a></li>
+      <li><a href={site.licenseUrl}>License</a></li>
+      <li><a href="/privacy/">Privacy</a></li>
+    </ul>
+  </div>
+</footer>
