@@ -5,7 +5,12 @@ import { changelogWindow, getRelease, parseChangelog } from '../src/data/release
 const releaseJson = JSON.parse(readFileSync('tests/fixtures/release-good.json', 'utf8'));
 const changelogText = readFileSync('tests/fixtures/changelog.md', 'utf8');
 
-function fakeFetch(release: unknown, changelog: string | null = changelogText, apiStatus = 200) {
+function fakeFetch(
+  release: unknown,
+  changelog: string | null = changelogText,
+  apiStatus = 200,
+  list: unknown = [],
+) {
   return (async (url: string | URL | Request) => {
     const u = String(url);
     if (u.includes('/releases/latest')) {
@@ -15,6 +20,9 @@ function fakeFetch(release: unknown, changelog: string | null = changelogText, a
       return changelog === null
         ? new Response('not found', { status: 404 })
         : new Response(changelog, { status: 200 });
+    }
+    if (u.includes('/releases?per_page')) {
+      return new Response(JSON.stringify(list), { status: 200 });
     }
     return new Response('unexpected url', { status: 500 });
   }) as unknown as typeof fetch;
@@ -26,6 +34,22 @@ function without(name: string) {
     assets: releaseJson.assets.filter((a: { name: string }) => a.name !== name),
   };
 }
+
+describe('getRelease downloads', () => {
+  it('sums download_count over all assets of all releases', async () => {
+    const list = [
+      { assets: [{ download_count: 5 }, { download_count: 7 }] },
+      { assets: [{ download_count: 3 }] },
+    ];
+    const r = await getRelease({ fetch: fakeFetch(releaseJson, changelogText, 200, list) });
+    expect(r.downloads).toBe(15);
+  });
+
+  it('gives null when the release list cannot be read', async () => {
+    const r = await getRelease({ fetch: fakeFetch(releaseJson, changelogText, 200, 'x') });
+    expect(r.downloads).toBeNull();
+  });
+});
 
 describe('getRelease', () => {
   it('returns the release object for a complete release', async () => {

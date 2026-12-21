@@ -19,6 +19,8 @@ createServer((req, res) => {
   const path = new URL(req.url ?? '/', 'http://localhost').pathname;
   if (path.endsWith('/releases/latest')) {
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(release);
+  } else if (path.endsWith('/releases')) {
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(`[${release}]`);
   } else if (path.endsWith('/CHANGELOG.md')) {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(changelog);
   } else {

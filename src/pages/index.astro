@@ -201,7 +201,7 @@ const statements = [
         </div>
       </div>
       <p class="small">{downloadCopy.smartScreen}</p>
-      <p class="links mono">Released {release.date}. Windows .zip, Linux .tar.gz.</p>
+      <p class="links mono">Released {release.date}. Windows .zip, Linux .tar.gz.{release.downloads !== null && release.downloads > 0 && ` ${release.downloads.toLocaleString('en-US')} downloads.`}</p>
       <p class="links mono">
         <a href={release.releasesUrl}>{downloadCopy.allReleases}</a>
         <a href={release.checksumsUrl}>{downloadCopy.checksums}</a>

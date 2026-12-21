@@ -14,6 +14,7 @@
     "url": "https://example.invalid/linux.tar.gz"
   },
   "checksumsUrl": "https://example.invalid/SHA256SUMS",
+  "downloads": 0,
   "changelog": [
     {
       "version": "0.0.0-sample",

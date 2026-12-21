@@ -26,6 +26,8 @@ export interface Release {
   windows: Asset;
   linux: Asset;
   checksumsUrl: string;
+  /** Total asset downloads over all releases, or null when GitHub could not be asked. */
+  downloads: number | null;
   changelog: ChangelogBlock[];
 }
 
@@ -40,6 +42,7 @@ export interface GetReleaseOptions {
 interface ApiAsset {
   name: string;
   browser_download_url: string;
+  download_count?: number;
 }
 
 interface ApiRelease {
@@ -121,6 +124,27 @@ export function changelogWindow(blocks: ChangelogBlock[], version: string): Chan
   return blocks.slice(index, index + 3);
 }
 
+/** Sum of download_count over every asset of every release. Never fails the build. */
+async function totalDownloads(
+  doFetch: typeof fetch,
+  apiBase: string,
+  repo: string,
+  headers: Record<string, string>,
+): Promise<number | null> {
+  try {
+    const res = await doFetch(`${apiBase}/repos/${repo}/releases?per_page=100`, { headers });
+    if (res.status !== 200) return null;
+    const list = (await res.json()) as ApiRelease[];
+    if (!Array.isArray(list)) return null;
+    return list.reduce(
+      (sum, r) => sum + (r.assets ?? []).reduce((n, a) => n + (a.download_count ?? 0), 0),
+      0,
+    );
+  } catch {
+    return null;
+  }
+}
+
 function pickAsset(assets: ApiAsset[], name: string): Asset {
   const found = assets.filter((a) => a.name === name);
   if (found.length !== 1) {
@@ -178,6 +202,7 @@ export async function getRelease(options: GetReleaseOptions = {}): Promise<Relea
     windows,
     linux,
     checksumsUrl: checksums.url,
+    downloads: await totalDownloads(doFetch, apiBase, repo, headers),
     changelog,
   };
 }
