@@ -7,6 +7,7 @@ import { getRelease } from '../data/release';
 import { downloadCopy, faq, faqJsonLd, hero, importCards, importNote, limits, platforms, pro, problem, riskReversal, site } from '../data/site';
 import main from '../assets/screenshots/main.png';
 import split from '../assets/screenshots/split.png';
+import performance from '../assets/screenshots/performance.png';
 import session from '../assets/screenshots/session.png';
 import palette from '../assets/screenshots/palette.png';
 import search from '../assets/screenshots/search.png';
@@ -39,6 +40,12 @@ const statements = [
     p: 'Split a tab into two shells. Send a saved command to this tab or to every open tab at once. Snippet variables fill in the host, user and port of each session.',
     img: split,
     alt: 'Two terminals side by side on the same server, each with its own shell',
+  },
+  {
+    h: 'See how busy the server is',
+    p: 'One button shows CPU, load, memory, network, disks and the busiest processes of the server, with short graphs. It reads /proc over the same connection, so nothing is installed on the server.',
+    img: performance,
+    alt: 'The performance page of a server: CPU, memory and network cards with graphs, two disks with usage bars and a table of the busiest processes',
   },
   {
     h: 'Reach the server behind the server',
@@ -84,6 +91,7 @@ const statements = [
       <ul class="ls">
         <li><span>sessions/</span><span>nested folders, a colour per session, favorites, tags, search</span></li>
         <li><span>terminals/</span><span>tabs, split view, snippets sent to one tab or to every open tab</span></li>
+        <li><span>monitor/</span><span>CPU, memory, disks and network of the server on one page</span></li>
         <li><span>files/</span><span>the server's files next to every shell, with upload and download</span></li>
         <li><span>tunnels/</span><span>jump hosts, proxy commands, local, remote and SOCKS forwards</span></li>
         <li><span>import/</span><span>OpenSSH config, MobaXterm, PuTTY on Windows</span></li>
