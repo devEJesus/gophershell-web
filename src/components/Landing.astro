@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import DownloadButtons from './DownloadButtons.astro';
+import type { Release } from '../data/release';
+import { limits, site } from '../data/site';
+
+export interface Section {
+  h: string;
+  p?: string[];
+  list?: string[];
+  pre?: string;
+}
+
+interface Props {
+  release: Release;
+  path: string;
+  crumb: string;
+  title: string;
+  description: string;
+  cmd: string;
+  h1: string;
+  intro: string[];
+  rowsHeading?: string;
+  rows?: ReadonlyArray<readonly [string, string]>;
+  sections?: Section[];
+  limitsLead: string;
+}
+const { release, path, crumb, title, description, cmd, h1, intro, rowsHeading = 'What you get', rows = [], sections = [], limitsLead } = Astro.props;
+
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: site.name, item: `${site.url}/` },
+    { '@type': 'ListItem', position: 2, name: crumb, item: `${site.url}${path}` },
+  ],
+};
+---
+
+<Base title={title} description={description} jsonLd={[breadcrumbs]}>
+  <div class="wrap page">
+    <p class="cmd">cat <b>{cmd}</b></p>
+    <h1>{h1}</h1>
+    {intro.map((t) => <p>{t}</p>)}
+
+    {
+      rows.length > 0 && (
+        <>
+          <h2>{rowsHeading}</h2>
+          <dl class="help">
+            {rows.map(([k, v]) => (
+              <>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </>
+            ))}
+          </dl>
+        </>
+      )
+    }
+
+    {
+      sections.map((s) => (
+        <>
+          <h2>{s.h}</h2>
+          {s.p?.map((t) => <p>{t}</p>)}
+          {s.pre && <pre><code>{s.pre}</code></pre>}
+          {s.list && <ul>{s.list.map((l) => <li>{l}</li>)}</ul>}
+        </>
+      ))
+    }
+
+    <h2>What it does not do</h2>
+    <p>{limitsLead}</p>
+    <ul>
+      {limits.map((l) => <li>{l}</li>)}
+    </ul>
+
+    <h2>Download {release.tag}</h2>
+    <DownloadButtons release={release} />
+    <p>
+      <a href="/">Home page</a> · <a href="/docs/">Getting started</a> · <a href="/changelog/">Changelog</a> ·
+      <a href={site.repoUrl}>Source on GitHub</a>
+    </p>
+  </div>
+</Base>

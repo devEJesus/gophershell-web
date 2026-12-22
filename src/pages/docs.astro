@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import DownloadButtons from '../components/DownloadButtons.astro';
+import { getRelease } from '../data/release';
+import { platforms, riskReversal, site } from '../data/site';
+
+const release = await getRelease();
+const linuxCommands = platforms.linux.commands.map((c) => c.replaceAll('<tag>', release.tag)).join('\n');
+
+const shortcuts = [
+  ['Ctrl+Shift+P', 'Command palette: sessions, tabs, actions, settings, snippets'],
+  ['Ctrl+Shift+E', 'Split: a second shell side by side (again to unsplit)'],
+  ['Ctrl+Shift+D', 'Duplicate the tab on the same connection'],
+  ['Ctrl+Shift+S', 'Snippets'],
+  ['Ctrl+Shift+B', 'Type in all tabs at once (again to stop)'],
+  ['Ctrl+Shift+F', 'Find in scrollback'],
+  ['Ctrl+Shift+T', 'New local shell tab'],
+  ['Ctrl+Shift+C / Ctrl+Shift+V', 'Copy and paste'],
+  ['Ctrl+= / Ctrl+- / Ctrl+0', 'Bigger, smaller and default font'],
+] as const;
+
+const toc = [
+  ['install', 'Install'],
+  ['connect', 'Connect to a server'],
+  ['import', 'Import your sessions'],
+  ['files', 'Work with files'],
+  ['tabs', 'Tabs, split view and snippets'],
+  ['tunnels', 'Jump hosts and port forwards'],
+  ['performance', 'See how busy the server is'],
+  ['shortcuts', 'Keyboard shortcuts'],
+  ['data', 'Where your data lives'],
+] as const;
+
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: site.name, item: `${site.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Getting started', item: `${site.url}/docs/` },
+  ],
+};
+---
+
+<Base
+  title="Getting started | Gophershell"
+  description="Install Gophershell on Windows or Linux, connect to a server, import your sessions, use the files panel, split view, snippets, jump hosts and the performance page."
+  jsonLd={[breadcrumbs]}
+>
+  <div class="wrap page">
+    <p class="cmd">cat <b>GETTING-STARTED.md</b></p>
+    <h1>Getting started</h1>
+    <p>A short tour of Gophershell {release.tag}. The README on GitHub has the full reference.</p>
+    <ul>
+      {toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+    </ul>
+
+    <h2 id="install">Install</h2>
+    <p>{platforms.windows.detail}</p>
+    <p>{platforms.linux.detail}</p>
+    <pre><code>{linuxCommands}</code></pre>
+    <DownloadButtons release={release} />
+    <p>{`Check the download against `}<a href={release.checksumsUrl}>SHA256SUMS</a>{` if you want to be sure of it.`}</p>
+
+    <h2 id="connect">Connect to a server</h2>
+    <p>
+      Type <code>user@host</code>, <code>host:port</code> or an alias from your <code>~/.ssh/config</code> in the search box at the top
+      of the sidebar and press Enter. A tab opens. The ☆ button on a quick-connect tab saves it as a session.
+    </p>
+    <p>
+      To keep a server, click + to create a session. Give it a name, a folder, a user and a login: password, private key (OpenSSH
+      or PuTTY <code>.ppk</code>), ssh-agent, or automatic. Double-click a saved session to connect. A colour on the session marks its
+      tabs, for example red for production.
+    </p>
+    <p>
+      The first time you connect, Gophershell shows the server’s key fingerprint to confirm. If a known server’s key changes later,
+      the connection is refused and the old and new fingerprints are shown.
+    </p>
+
+    <h2 id="import">Import your sessions</h2>
+    <p>
+      On first start Gophershell offers to import sessions it finds: OpenSSH config, MobaXterm bookmarks and, on Windows, PuTTY
+      sessions. Each import shows what it found and lets you choose. Use the ⇣ button in the sidebar to import again, or
+      <em>From file…</em> for a portable <code>MobaXterm.ini</code>. Passwords are not imported.
+    </p>
+
+    <h2 id="files">Work with files</h2>
+    <p>
+      The files panel opens next to the terminal when a session connects. Click a folder to open it. Use the toolbar to refresh,
+      upload files, upload a folder or create a folder. Right-click a file for more: edit locally, open in the terminal editor,
+      rename, copy the path or <code>cd</code> there in the terminal.
+    </p>
+    <p>
+      <em>Edit locally</em> downloads the file, opens it in your editor and uploads it again on every save. If the file changed on
+      the server in the meantime, Gophershell asks before it overwrites it. The monitor button in the panel header adds a pane with this computer’s
+      folders, so you can drag files between the two lists.
+    </p>
+
+    <h2 id="tabs">Tabs, split view and snippets</h2>
+    <p>
+      Ctrl+Shift+D duplicates a tab on the same connection, without logging in again. Ctrl+Shift+E splits a tab into two shells side
+      by side. Ctrl+Shift+B types in every open tab at once, with an orange frame as a reminder.
+    </p>
+    <p>
+      Snippets are saved commands. Press Ctrl+Shift+S, pick one and it is typed into the active tab, or into every open tab with
+      <em>Send to all open tabs</em>. Variables fill in each session’s values: <code>{'{{host}}'}</code>, <code>{'{{user}}'}</code>,
+      <code>{'{{port}}'}</code> and <code>{'{{name}}'}</code>. <em>Collect the output in a results list</em> runs the snippet in the
+      background and lists each server’s output and exit status.
+    </p>
+
+    <h2 id="tunnels">Jump hosts and port forwards</h2>
+    <p>
+      In the session dialog, open <em>Jump host, proxy command, port forwards and agent</em>. Enter a jump host as
+      <code>user@host:port</code>, and separate several with commas to hop through them in order. A proxy command reaches servers
+      behind AWS Systems Manager, Cloudflare Access or an HTTP proxy. Port forwards can be local, remote or SOCKS, and they open
+      when the session connects. They listen on localhost only.
+    </p>
+
+    <h2 id="performance">See how busy the server is</h2>
+    <p>
+      The ▤ button on a server tab opens the performance page: CPU, load, memory, swap, network speed, disks and the busiest
+      processes, with short graphs. It reads <code>/proc</code> over a separate SSH session while the page is open, so nothing is
+      installed on the server. It needs a Linux server. In Settings, Connections, you can also show CPU and memory in the tab itself.
+    </p>
+
+    <h2 id="shortcuts">Keyboard shortcuts</h2>
+    <dl class="help">
+      {
+        shortcuts.map(([k, v]) => (
+          <>
+            <dt><kbd>{k}</kbd></dt>
+            <dd>{v}</dd>
+          </>
+        ))
+      }
+    </dl>
+
+    <h2 id="data">Where your data lives</h2>
+    <p>
+      Sessions, snippets and settings are JSON files in <code>~/.config/gophershell/</code> on Linux and
+      <code>%AppData%\gophershell\</code> on Windows. Settings, Backup exports them in one file, without passwords. Saved passwords
+      are kept in the system keyring.
+    </p>
+    <p>{riskReversal.text}</p>
+
+    <p>
+      <a href="/">Home page</a> · <a href="/changelog/">Changelog</a> · <a href={site.repoUrl}>README and source on GitHub</a> ·
+      <a href={site.issuesUrl}>Report a problem</a>
+    </p>
+  </div>
+</Base>

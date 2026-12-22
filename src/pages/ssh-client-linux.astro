@@ -1,0 +1,39 @@
+---
+import Landing from '../components/Landing.astro';
+import { getRelease } from '../data/release';
+import { platforms } from '../data/site';
+
+const release = await getRelease();
+const commands = platforms.linux.commands.map((c) => c.replaceAll('<tag>', release.tag)).join('\n');
+
+const rows = [
+  ['Platform', 'Linux amd64, and Windows 10 and 11'],
+  ['Install', './install.sh puts gophershell in ~/.local/bin and adds a launcher entry with its icon'],
+  ['Uninstall', './install.sh --uninstall removes them again'],
+  ['Logins', 'Password, private key, ssh-agent, or automatic (agent, default keys, then password)'],
+  ['Passwords', 'Saving one is optional. It goes to the system keyring, not to a file'],
+  ['Host keys', 'Unknown keys must be confirmed. A changed key is refused'],
+  ['Updates', 'Checks GitHub when it starts and verifies a download against the published checksums. Can be turned off'],
+  ['License', 'MIT, source on GitHub'],
+] as const;
+---
+
+<Landing
+  release={release}
+  path="/ssh-client-linux/"
+  crumb="SSH client for Linux"
+  title="A graphical SSH client for Linux | Gophershell"
+  description="Gophershell is a free, open source desktop SSH client for Linux: saved sessions in folders, tabbed terminals and an SFTP files panel next to every shell. It reads your ~/.ssh/config."
+  cmd="LINUX.md"
+  h1="A graphical SSH client for Linux"
+  intro={[
+    'Gophershell is a desktop SSH client for Linux. It keeps your servers in folders, opens each in a tab and shows the server’s files next to the terminal. It is free, open source under the MIT license, and needs no account.',
+    'It works with the OpenSSH setup you already have. It imports ~/.ssh/config, uses your ssh-agent and key files, and also trusts the host keys already in ~/.ssh/known_hosts.',
+  ]}
+  rows={rows}
+  sections={[
+    { h: 'Install on Linux', p: [platforms.linux.detail], pre: commands },
+    { h: 'What the OpenSSH import reads', p: ['Each named Host with its address, user, port, key file, jump hosts, port forwards, agent forwarding and proxy command. Wildcard hosts are skipped, and the import never changes your config.'] },
+  ]}
+  limitsLead="Gophershell is an SSH client with a files panel, so a few things are outside it."
+/>

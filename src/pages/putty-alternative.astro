@@ -1,0 +1,38 @@
+---
+import Landing from '../components/Landing.astro';
+import { getRelease } from '../data/release';
+import { importCards } from '../data/site';
+
+const release = await getRelease();
+const putty = importCards.find((c) => c.key === 'putty');
+
+const rows = [
+  ['Tabs', 'Every session opens in a tab of one window, and a tab can be split into two shells'],
+  ['Files', 'A files panel next to the terminal, with upload, download and editing in your own editor'],
+  ['Sessions', 'Nested folders, colours, favorites, tags and search'],
+  ['Keys', 'OpenSSH keys, PuTTY .ppk keys, ssh-agent and the Windows OpenSSH agent'],
+  ['Tunnels', 'Jump hosts, proxy commands, local, remote and SOCKS port forwards'],
+  ['Platforms', 'Windows and Linux (amd64)'],
+  ['License', 'MIT, source on GitHub'],
+] as const;
+---
+
+<Landing
+  release={release}
+  path="/putty-alternative/"
+  crumb="PuTTY alternative"
+  title="A PuTTY alternative with tabs and a files panel | Gophershell"
+  description="Gophershell is a free, open source SSH client with tabs, saved sessions in folders and a files panel. It reads your PuTTY sessions and .ppk keys on Windows and runs on Linux too."
+  cmd="PUTTY.md"
+  h1="A PuTTY alternative with tabs and a files panel"
+  intro={[
+    'PuTTY opens each session in its own window and has no built-in tabs. Moving files uses separate tools, such as PSCP and PSFTP. Gophershell keeps your sessions, terminals and server files in one window, and it is free and open source under the MIT license.',
+  ]}
+  rowsHeading="How Gophershell differs"
+  rows={rows}
+  sections={[
+    { h: 'Bring your PuTTY sessions', p: [putty?.text ?? '', 'Passwords are not imported, and the import never changes the source.'] },
+    { h: 'Your .ppk keys keep working', p: ['Pick a PuTTY .ppk file as the private key of a session. You do not have to convert it first.'] },
+  ]}
+  limitsLead="Gophershell speaks SSH. There is no Telnet, serial or raw socket support. If you need those, keep PuTTY next to it."
+/>
