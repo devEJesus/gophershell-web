@@ -6,6 +6,9 @@ import { platforms } from '../data/site';
 const release = await getRelease();
 const commands = platforms.linux.commands.map((c) => c.replaceAll('<tag>', release.tag)).join('\n');
 
+const archCommands = `curl -O https://raw.githubusercontent.com/devEJesus/gophershell/main/packaging/aur/gophershell-bin/PKGBUILD
+makepkg -si`;
+
 const rows = [
   ['Platform', 'Linux amd64, and Windows 10 and 11'],
   ['Install', './install.sh puts gophershell in ~/.local/bin and adds a launcher entry with its icon'],
@@ -33,6 +36,11 @@ const rows = [
   rows={rows}
   sections={[
     { h: 'Install on Linux', p: [platforms.linux.detail], pre: commands },
+    {
+      h: 'Install on Arch Linux',
+      p: ['Build the package from the recipe in the repository. It installs the release binary with pacman, so it can be removed with pacman too. An AUR package will follow.'],
+      pre: archCommands,
+    },
     { h: 'What the OpenSSH import reads', p: ['Each named Host with its address, user, port, key file, jump hosts, port forwards, agent forwarding and proxy command. Wildcard hosts are skipped, and the import never changes your config.'] },
   ]}
   limitsLead="Gophershell is an SSH client with a files panel, so a few things are outside it."

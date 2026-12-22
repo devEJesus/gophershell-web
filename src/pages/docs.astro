@@ -7,6 +7,9 @@ import { platforms, riskReversal, site } from '../data/site';
 const release = await getRelease();
 const linuxCommands = platforms.linux.commands.map((c) => c.replaceAll('<tag>', release.tag)).join('\n');
 
+const archCommands = `curl -O https://raw.githubusercontent.com/devEJesus/gophershell/main/packaging/aur/gophershell-bin/PKGBUILD
+makepkg -si`;
+
 const shortcuts = [
   ['Ctrl+Shift+P', 'Command palette: sessions, tabs, actions, settings, snippets'],
   ['Ctrl+Shift+E', 'Split: a second shell side by side (again to unsplit)'],
@@ -59,6 +62,11 @@ const breadcrumbs = {
     <p>{platforms.linux.detail}</p>
     <pre><code>{linuxCommands}</code></pre>
     <DownloadButtons release={release} />
+    <p>
+      On Windows with Scoop: <code>scoop bucket add gophershell https://github.com/devEJesus/scoop-gophershell</code>, then
+      <code>scoop install gophershell</code>. On Arch Linux, build the package from the recipe in the repository:
+    </p>
+    <pre><code>{archCommands}</code></pre>
     <p>{`Check the download against `}<a href={release.checksumsUrl}>SHA256SUMS</a>{` if you want to be sure of it.`}</p>
 
     <h2 id="connect">Connect to a server</h2>
