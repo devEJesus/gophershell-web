@@ -30,6 +30,8 @@ test('internal links resolve and external links point to the project', async ({
     expect(res.status(), href).toBe(200);
   }
   for (const href of external) {
-    expect(href, href).toMatch(/^https:\/\/(github\.com\/devEJesus\/gophershell|www\.youtube\.com\/(watch\?v=DBOOzrCWRYE))/);
+    expect(href, href).toMatch(
+      /^https:\/\/(github\.com\/devEJesus\/gophershell|www\.youtube\.com\/(watch\?v=DBOOzrCWRYE))/,
+    );
   }
 });
