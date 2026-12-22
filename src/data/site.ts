@@ -12,6 +12,7 @@ export const site = {
   repoUrl: 'https://github.com/devEJesus/gophershell',
   issuesUrl: 'https://github.com/devEJesus/gophershell/issues',
   changelogUrl: 'https://github.com/devEJesus/gophershell/blob/main/CHANGELOG.md',
+  videoUrl: 'https://www.youtube.com/watch?v=DBOOzrCWRYE',
   licenseUrl: 'https://github.com/devEJesus/gophershell/blob/main/LICENSE',
   // Until a GitHub Discussion exists (Discussions are off on the app repository), Pro ideas
   // come in as issues. To switch, enable Discussions, pin a post and put its URL here.
