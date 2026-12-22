@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { changelogWindow, getRelease, parseChangelog } from '../src/data/release';
+import { changelogHistory, changelogWindow, getRelease, parseChangelog } from '../src/data/release';
 
 const releaseJson = JSON.parse(readFileSync('tests/fixtures/release-good.json', 'utf8'));
 const changelogText = readFileSync('tests/fixtures/changelog.md', 'utf8');
@@ -149,5 +149,24 @@ describe('changelogWindow', () => {
   it('returns the released version and the two blocks below it', () => {
     const w = changelogWindow(parseChangelog(changelogText), '0.10.0');
     expect(w.map((b) => b.version)).toEqual(['0.10.0', '0.9.0', '0.4.0']);
+  });
+});
+
+describe('changelogHistory', () => {
+  it('returns the released version and every older block', () => {
+    const blocks = parseChangelog(changelogText);
+    const history = changelogHistory(blocks, '0.11.0');
+    expect(history[0].version).toBe('0.11.0');
+    expect(history).toHaveLength(blocks.length - blocks.findIndex((b) => b.version === '0.11.0'));
+  });
+
+  it('fails for a version the changelog does not have', () => {
+    expect(() => changelogHistory(parseChangelog(changelogText), '9.9.9')).toThrow('no block');
+  });
+
+  it('is part of the release object', async () => {
+    const r = await getRelease({ fetch: fakeFetch(releaseJson) });
+    expect(r.history[0].version).toBe('0.11.0');
+    expect(r.history.length).toBeGreaterThanOrEqual(r.changelog.length);
   });
 });

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { getRelease } from '../data/release';
+import { changelogParts } from '../data/changelogText';
+import { site } from '../data/site';
+
+const release = await getRelease();
+
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: site.name, item: `${site.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Changelog', item: `${site.url}/changelog/` },
+  ],
+};
+---
+
+<Base
+  title="Changelog | Gophershell"
+  description={`Every Gophershell release, newest first. Latest: ${release.tag}, released ${release.date}.`}
+  jsonLd={[breadcrumbs]}
+>
+  <div class="wrap page changelog">
+    <p class="cmd">cat <b>CHANGELOG.md</b></p>
+    <h1>Changelog</h1>
+    <p>
+      Every release of Gophershell, newest first. The latest is {release.tag}, released {release.date}.
+      <a href={release.releasesUrl}>Downloads are on GitHub</a> and on the <a href="/#download">home page</a>.
+    </p>
+    <div data-scan-skip>
+      {
+        release.history.map((block) => (
+          <section aria-labelledby={`v${block.version}`}>
+            <h2 id={`v${block.version}`}>
+              {block.version}
+              {block.date && <span class="muted"> — {block.date}</span>}
+            </h2>
+            {block.sections.map((s) => (
+              <>
+                {s.title && <h3>{s.title.toLowerCase()}</h3>}
+                {s.items.map((item) => (
+                  <p class="item">
+                    {changelogParts(item).map((p) => (p.code ? <code>{p.text}</code> : p.text))}
+                  </p>
+                ))}
+              </>
+            ))}
+          </section>
+        ))
+      }
+    </div>
+    <p><a href="/">Back to the home page</a></p>
+  </div>
+</Base>

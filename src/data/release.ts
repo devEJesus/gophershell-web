@@ -28,7 +28,10 @@ export interface Release {
   checksumsUrl: string;
   /** Total asset downloads over all releases, or null when GitHub could not be asked. */
   downloads: number | null;
+  /** The released version and the two blocks below it, for the home page. */
   changelog: ChangelogBlock[];
+  /** Every block from the released version down, for the changelog page. */
+  history: ChangelogBlock[];
 }
 
 export interface GetReleaseOptions {
@@ -145,6 +148,15 @@ async function totalDownloads(
   }
 }
 
+/** The released version and every older block. */
+export function changelogHistory(blocks: ChangelogBlock[], version: string): ChangelogBlock[] {
+  const index = blocks.findIndex((b) => b.version === version);
+  if (index === -1) {
+    throw new Error(`CHANGELOG.md has no block for version ${version}`);
+  }
+  return blocks.slice(index);
+}
+
 function pickAsset(assets: ApiAsset[], name: string): Asset {
   const found = assets.filter((a) => a.name === name);
   if (found.length !== 1) {
@@ -191,7 +203,9 @@ export async function getRelease(options: GetReleaseOptions = {}): Promise<Relea
   if (changelogRes.status !== 200) {
     throw new Error(`CHANGELOG.md at tag ${tag} returned status ${changelogRes.status}`);
   }
-  const changelog = changelogWindow(parseChangelog(await changelogRes.text()), version);
+  const blocks = parseChangelog(await changelogRes.text());
+  const changelog = changelogWindow(blocks, version);
+  const history = changelogHistory(blocks, version);
 
   return {
     tag,
@@ -204,5 +218,6 @@ export async function getRelease(options: GetReleaseOptions = {}): Promise<Relea
     checksumsUrl: checksums.url,
     downloads: await totalDownloads(doFetch, apiBase, repo, headers),
     changelog,
+    history,
   };
 }

@@ -1,21 +1,12 @@
 ---
 import type { Release } from '../data/release';
-import { site } from '../data/site';
+import { changelogParts as parts } from '../data/changelogText';
 
 interface Props {
   release: Release;
 }
 const { release } = Astro.props;
 const [latest] = release.changelog;
-
-/** Split a changelog line into plain text and `code` spans. Emphasis marks are dropped. */
-function parts(text: string) {
-  return text
-    .replace(/\*([^*]+)\*/g, '$1')
-    .split(/(`[^`]+`)/)
-    .filter(Boolean)
-    .map((t) => (t.startsWith('`') ? { code: true, text: t.slice(1, -1) } : { code: false, text: t }));
-}
 ---
 
 <section class="block" aria-labelledby="changes-title">
@@ -35,6 +26,6 @@ function parts(text: string) {
         ))
       }
     </div>
-    <p class="mono-note">Released {release.date}. <a href={site.changelogUrl}>Read the full changelog</a></p>
+    <p class="mono-note">Released {release.date}. <a href="/changelog/">Read the full changelog</a></p>
   </div>
 </section>

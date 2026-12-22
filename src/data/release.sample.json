@@ -19,7 +19,24 @@
     {
       "version": "0.0.0-sample",
       "date": "2000-01-01",
-      "sections": [{ "title": "Added", "items": ["Sample entry for offline development."] }]
+      "sections": [
+        {
+          "title": "Added",
+          "items": ["Sample entry for offline development."]
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "version": "0.0.0-sample",
+      "date": "2000-01-01",
+      "sections": [
+        {
+          "title": "Added",
+          "items": ["Sample entry for offline development."]
+        }
+      ]
     }
   ]
 }

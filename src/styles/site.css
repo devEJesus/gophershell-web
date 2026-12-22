@@ -470,6 +470,13 @@ footer ul {
 .page p {
   color: var(--dim);
 }
+.page .muted {
+  color: var(--dim);
+  font-weight: 400;
+}
+.page .item {
+  margin: 6px 0;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .display .line > span {

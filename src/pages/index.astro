@@ -26,6 +26,19 @@ const softwareApplication = {
   license: site.licenseUrl,
   downloadUrl: release.releasesUrl,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  url: `${site.url}/`,
+  description: site.description,
+  image: `${site.url}/og.png`,
+  author: { '@type': 'Person', name: site.authorName },
+  isAccessibleForFree: true,
+  featureList: [
+    'Saved SSH sessions in folders, with tags, favorites and search',
+    'Tabbed terminals and split view',
+    'Files panel (SFTP) next to every terminal',
+    'Jump hosts, proxy commands and port forwards',
+    'Import from OpenSSH config, MobaXterm and PuTTY',
+    'Performance page with CPU, memory, disks and network of the server',
+  ],
 };
 
 const statements = [
