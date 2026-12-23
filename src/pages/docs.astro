@@ -29,6 +29,8 @@ const toc = [
   ['files', 'Work with files'],
   ['tabs', 'Tabs, split view and snippets'],
   ['tunnels', 'Jump hosts and port forwards'],
+  ['x11', 'X11 forwarding (Linux)'],
+  ['reopen', 'Reopen your tabs'],
   ['performance', 'See how busy the server is'],
   ['shortcuts', 'Keyboard shortcuts'],
   ['data', 'Where your data lives'],
@@ -117,10 +119,31 @@ const breadcrumbs = {
 
     <h2 id="tunnels">Jump hosts and port forwards</h2>
     <p>
-      In the session dialog, open <em>Jump host, proxy command, port forwards and agent</em>. Enter a jump host as
+      In the session dialog, open <em>Jump host, proxy command, port forwards, agent and X11</em>. Enter a jump host as
       <code>user@host:port</code>, and separate several with commas to hop through them in order. A proxy command reaches servers
       behind AWS Systems Manager, Cloudflare Access or an HTTP proxy. Port forwards can be local, remote or SOCKS, and they open
       when the session connects. They listen on localhost only.
+    </p>
+    <p>
+      The <em>⇄ Tunnels</em> button in the sidebar lists the port forwards of every open connection. Stop one and start it again,
+      or add a local, remote or SOCKS forward to a connection that is already open, without editing the session. A forward that
+      could not open at connect time, because the port was busy, stays in the list so you can start it once the port is free.
+    </p>
+
+    <h2 id="x11">X11 forwarding (Linux)</h2>
+    <p>
+      Tick <em>Forward X11</em> in the same section to start a program with a window on the server, such as <code>xeyes</code> or
+      <code>gitk</code>, and see it on your screen. You need an X server on your computer (XWayland on Wayland, which most desktops
+      start for you) and <code>X11Forwarding yes</code> and <code>xauth</code> on the server. Gophershell gives the server a made-up
+      access cookie and swaps in your real one on your side, so the server never sees it. Turn it on only for servers you trust: a
+      program there can watch your keyboard and screen while you are connected. It works on Linux only.
+    </p>
+
+    <h2 id="reopen">Reopen your tabs</h2>
+    <p>
+      Settings, Connections, <em>Reopen the tabs from last time when Gophershell starts</em> reconnects the saved sessions that were
+      open when you quit, and starts the local shells, in the same order and with your tab names. It is off by default. Servers that
+      need a password ask for it one after another. Tabs opened with quick connect are not reopened.
     </p>
 
     <h2 id="performance">See how busy the server is</h2>

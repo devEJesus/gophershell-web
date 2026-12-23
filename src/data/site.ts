@@ -94,7 +94,7 @@ export const platforms = {
 } as const;
 
 export const limits = [
-  'No X11 forwarding, RDP or VNC.',
+  'X11 forwarding works on Linux only. No RDP or VNC.',
   'Windows and Linux on amd64 only. There is no macOS build.',
   'The Windows build is not code signed.',
   'Dragging files into the app does not work on Linux with Wayland yet, so use the upload buttons.',
@@ -121,7 +121,7 @@ export const faq: ReadonlyArray<{ q: string; a: string }> = [
   { q: 'Why does Windows show a warning?', a: downloadCopy.smartScreen },
   {
     q: 'Does it support X11, RDP or VNC?',
-    a: 'No. Gophershell is an SSH client with a files panel.',
+    a: 'X11 forwarding (ssh -X) works on Linux: tick it in a session, and windows of programs you start on the server open on your screen. It needs an X server on your computer (XWayland on Wayland) and xauth on the server. There is no X11 forwarding on Windows. RDP and VNC are not supported: Gophershell is an SSH client with a files panel.',
   },
   {
     q: 'Which Linux libraries does it need?',
