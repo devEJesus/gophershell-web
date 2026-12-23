@@ -170,6 +170,17 @@ h2.big {
   align-items: end;
   margin-top: 40px;
 }
+.star-note {
+  flex-basis: 100%;
+  text-align: right;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.star-note a {
+  color: inherit;
+  text-decoration: underline;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;

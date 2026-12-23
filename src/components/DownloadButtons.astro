@@ -1,6 +1,6 @@
 ---
 import type { Release } from '../data/release';
-import { downloadCopy } from '../data/site';
+import { downloadCopy, site } from '../data/site';
 
 interface Props {
   release: Release;
@@ -11,4 +11,5 @@ const { release } = Astro.props;
 <div class="actions">
   <a class="btn" data-platform="windows" data-testid="download-windows" href={release.windows.url}>{downloadCopy.windows}</a>
   <a class="btn alt" data-platform="linux" data-testid="download-linux" href={release.linux.url}>{downloadCopy.linux}</a>
+  <p class="star-note">Free and open source. If it saves you time, <a href={site.repoUrl}>a ★ on GitHub</a> helps others find it.</p>
 </div>
