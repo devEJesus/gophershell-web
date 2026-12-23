@@ -29,6 +29,7 @@ const toc = [
   ['files', 'Work with files'],
   ['tabs', 'Tabs, split view and snippets'],
   ['tunnels', 'Jump hosts and port forwards'],
+  ['keys', 'SSH keys'],
   ['x11', 'X11 forwarding (Linux)'],
   ['reopen', 'Reopen your tabs'],
   ['performance', 'See how busy the server is'],
@@ -128,6 +129,15 @@ const breadcrumbs = {
       The <em>⇄ Tunnels</em> button in the sidebar lists the port forwards of every open connection. Stop one and start it again,
       or add a local, remote or SOCKS forward to a connection that is already open, without editing the session. A forward that
       could not open at connect time, because the port was busy, stays in the list so you can start it once the port is free.
+    </p>
+
+    <h2 id="keys">SSH keys</h2>
+    <p>
+      The 🔑 button above the session list opens the keys window. It lists the key pairs in <code>~/.ssh</code> and creates a new
+      Ed25519 key (or RSA 4096 for very old servers) with an optional passphrase. It never overwrites an existing file. <em>Copy
+      public key</em> is for GitHub, GitLab or a server's <code>authorized_keys</code>. <em>Install on server</em> adds the key to
+      an open connection, like <code>ssh-copy-id</code>: it adds the key only if it is not there yet and says whether it was added.
+      The private key never leaves your computer.
     </p>
 
     <h2 id="x11">X11 forwarding (Linux)</h2>
